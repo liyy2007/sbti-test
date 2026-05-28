@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SBTI 性格测试</title>
+    <style>
+        body {
+            font-family: "Microsoft Yahei", sans-serif;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        .question {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+        }
+        .options label {
+            display: block;
+            margin: 8px 0;
+            cursor: pointer;
+        }
+        #result {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f5f7fa;
+            border-radius: 8px;
+        }
+        button {
+            background: #409eff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #66b1ff;
+        }
+    </style>
+</head>
+<body>
+    <h1>SBTI 性格测试</h1>
+    <div id="test">
+        <!-- 题目会通过JS动态生成 -->
+    </div>
+    <button onclick="showResult()">提交并查看结果</button>
+    <div id="result" style="display: none;"></div>
+
+    <script>
+        // SBTI测试题目（示例版）
+        const questions = [
+            {
+                q: "1. 你更喜欢在聚会中与多数人交流，而不是和少数人深聊？",
+                dimension: "E/I"
+            },
+            {
+                q: "2. 你更关注现实细节，而不是未来的可能性？",
+                dimension: "S/N"
+            },
+            {
+                q: "3. 做决定时，你更倾向于依靠逻辑而非情感？",
+                dimension: "T/F"
+            },
+            {
+                q: "4. 你更喜欢提前计划好事情，而不是随机应变？",
+                dimension: "J/P"
+            },
+            {
+                q: "5. 长时间独处会让你感到精力下降？",
+                dimension: "E/I"
+            },
+            {
+                q: "6. 你更愿意尝试新方法，而不是沿用旧经验？",
+                dimension: "S/N"
+            },
+            {
+                q: "7. 你更看重公平性而非个人感受？",
+                dimension: "T/F"
+            },
+            {
+                q: "8. 你习惯提前完成任务，而不是拖延到最后？",
+                dimension: "J/P"
+            }
+        ];
+
+        // 生成题目
+        const testDiv = document.getElementById("test");
+        questions.forEach((item, index) => {
+            const qDiv = document.createElement("div");
+            qDiv.className = "question";
+            qDiv.innerHTML = `
+                <p>${item.q}</p >
+                <div class="options">
+                    <label><input type="radio" name="q${index}" value="5"> 完全符合</label>
+                    <label><input type="radio" name="q${index}" value="4"> 比较符合</label>
+                    <label><input type="radio" name="q${index}" value="3"> 中立</label>
+                    <label><input type="radio" name="q${index}" value="2"> 不太符合</label>
+                    <label><input type="radio" name="q${index}" value="1"> 完全不符合</label>
+                </div>
+            `;
+            testDiv.appendChild(qDiv);
+        });
+
+        // 计算结果
+        function showResult() {
+            let E = 0, I = 0, S = 0, N = 0, T = 0, F = 0, J = 0, P = 0;
+            questions.forEach((item, index) => {
+                const selected = document.querySelector(`input[name="q${index}"]:checked`);
+                if (!selected) {
+                    alert("请完成所有题目再提交！");
+                    return;
+                }
+                const score = parseInt(selected.value);
+                switch(item.dimension) {
+                    case "E/I":
+                        score >= 3 ? E += score : I += (6 - score);
+                        break;
+                    case "S/N":
+                        score >= 3 ? S += score : N += (6 - score);
+                        break;
+                    case "T/F":
+                        score >= 3 ? T += score : F += (6 - score);
+                        break;
+                    case "J/P":
+                        score >= 3 ? J += score : P += (6 - score);
+                        break;
+                }
+            });
+
+            // 生成SBTI类型
+            let type = "";
+            type += E >= I ? "E" : "I";
+            type += S >= N ? "S" : "N";
+            type += T >= F ? "T" : "F";
+            type += J >= P ? "J" : "P";
+
+            // 显示结果
+            const resultDiv = document.getElementById("result");
+            resultDiv.style.display = "block";
+            resultDiv.innerHTML = `
+                <h3>你的SBTI性格类型：${type}</h3>
+                <p>E/I: 外向(${E}) vs 内向(${I})</p >
+                <p>S/N: 实感(${S}) vs 直觉(${N})</p >
+                <p>T/F: 思考(${T}) vs 情感(${F})</p >
+                <p>J/P: 判断(${J}) vs 感知(${P})</p >
+                <p style="margin-top:15px;color:#666;">注：这是一个简化版SBTI测试，仅供参考。</p >
+            `;
+        }
+    </script>
+</body>
+</html>
